@@ -416,7 +416,7 @@ def exportar_recibidos(
             print('  Sin documentos.')
             continue
 
-        nuevos = omitidos = errores = 0
+        nuevos = omitidos = sin_xml = errores = 0
         total_docs = len(docs)
         for idx, doc in enumerate(docs, start=1):
             fecha = doc.get('fecha', '')
@@ -429,6 +429,10 @@ def exportar_recibidos(
             path_yaml = dest.with_suffix('.yaml')
             guardar_metadatos_dte_yaml(doc, path_yaml, listado_fresco)
             pct = 100.0 * idx / total_docs
+
+            if doc.get('intercambio') is None:
+                sin_xml += 1
+                continue
 
             if dest.exists():
                 omitidos += 1
@@ -449,7 +453,7 @@ def exportar_recibidos(
                 msg_err = f'emisor {emisor} T{dte:03d} F{folio} — {e}'
                 print(linea_progreso_export(periodo, '✗', msg_err, idx, total_docs, pct), file=sys.stderr)
 
-        print(f'  Nuevos: {nuevos} | Ya descargados: {omitidos} | Errores: {errores}')
+        print(f'  Nuevos: {nuevos} | Ya descargados: {omitidos} | Sin XML: {sin_xml} | Errores: {errores}')
 
 
 # ---------------------------------------------------------------------------
